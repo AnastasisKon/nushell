@@ -492,6 +492,17 @@ tuple_from_value!("[{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]", T0:0, T1:1
 
 // Other std Types
 
+/// Suggests spreading a list into a command's arguments when it was given where a single
+/// value is expected, the way `ShellError::CannotPassListToExternal` does for external
+/// commands.
+fn list_spread_help(v: &Value) -> Option<String> {
+    if matches!(v, Value::List { .. }) {
+        Some("Either convert the list to a single value or use the spread operator, like so: ...$list".to_string())
+    } else {
+        None
+    }
+}
+
 impl FromValue for PathBuf {
     fn from_value(v: Value) -> Result<Self, ShellError> {
         match v {
@@ -500,7 +511,7 @@ impl FromValue for PathBuf {
                 to_type: Self::expected_type().to_string(),
                 from_type: v.get_type().to_string(),
                 span: v.span(),
-                help: None,
+                help: list_spread_help(&v),
             }),
         }
     }
@@ -520,7 +531,7 @@ impl FromValue for OsString {
                 to_type: Self::expected_type().to_string(),
                 from_type: v.get_type().to_string(),
                 span: v.span(),
-                help: None,
+                help: list_spread_help(&v),
             }),
         }
     }
@@ -541,7 +552,7 @@ impl FromValue for String {
                 to_type: Self::expected_type().to_string(),
                 from_type: v.get_type().to_string(),
                 span: v.span(),
-                help: None,
+                help: list_spread_help(&v),
             }),
         }
     }
@@ -809,7 +820,7 @@ impl FromValue for NuGlob {
                 to_type: Self::expected_type().to_string(),
                 from_type: v.get_type().to_string(),
                 span: v.span(),
-                help: None,
+                help: list_spread_help(&v),
             }),
         }
     }

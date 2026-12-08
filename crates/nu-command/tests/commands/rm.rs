@@ -789,3 +789,24 @@ fn check_rm_symlink_keeps_target(playground: Playground, command: &str) -> Resul
     assert!(playground.path().join("target/x").exists());
     Ok(())
 }
+
+
+#[test]
+fn rm_with_a_list_of_paths_suggests_the_spread_operator(playground: Playground) -> Result {
+    playground.empty_file("a.txt")?;
+    playground.empty_file("b.txt")?;
+
+    let err = test()
+        .cwd(playground.path())
+        .run("let temp = [a.txt b.txt]; rm $temp")
+        .expect_error()?;
+
+    assert!(matches!(
+        err,
+        nu_protocol::ShellError::CantConvert {
+            help: Some(ref help),
+            ..
+        } if help.contains("...")
+    ));
+    Ok(())
+}
